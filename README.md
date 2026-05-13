@@ -1,35 +1,50 @@
 # Agent Risk Lab
 
-Agent Risk Lab is an open-source security assessment toolkit for LLM agents, MCP-style tools, Skills, RAG applications, and multi-agent workflows.
+[中文文档](README.zh-CN.md)
 
-It helps developers and security researchers detect risky tool descriptions, over-broad permissions, prompt-injection surfaces, secret exposure, outbound data paths, unsafe execution capabilities, and weak human-in-the-loop controls.
+Agent Risk Lab is a lightweight security workbench for LLM agents, MCP-style tools, Skills, RAG applications, and multi-agent workflows.
 
-## Why It Exists
+It turns agent configurations, tool manifests, Skill metadata, and RAG settings into explainable security findings. The project is designed for developers, security engineers, and researchers who want a practical way to reason about agent-native risks before those agents are connected to real files, browsers, APIs, memory, or production systems.
 
-Modern agents can read files, call APIs, execute tools, browse pages, write memory, retrieve private knowledge, and coordinate with other agents. These capabilities create security risks that are not fully covered by traditional web, code, or dependency scanners.
+## Highlights
 
-Agent Risk Lab focuses on practical engineering questions:
+- Agent-native risk detection for tools, Skills, MCP-style manifests, RAG configs, and multi-agent workflows.
+- Explainable findings with severity, evidence paths, evidence snippets, and remediation advice.
+- Browser-based workbench for quick demos and report export.
+- Dependency-free Python CLI for local scans and automation.
+- Dependency-free local API server for integration with other tools.
+- Synthetic risky and benign examples for safe testing.
+- Threat model, evaluation plan, and roadmap for research extension.
 
-- Does a tool description hide prompt-injection instructions?
-- Does a Skill request more permissions than it needs?
-- Can an agent exfiltrate user or memory data through external APIs?
-- Are credentials exposed in tool metadata, logs, memory, or RAG configuration?
-- Is a dangerous operation protected by human confirmation?
-- Can a multi-agent workflow amplify trust and permission mistakes?
+## Why Agent Security Needs Different Tooling
 
-## Features
+Traditional scanners usually understand code, packages, web routes, or cloud resources. Agent systems introduce a different security layer:
 
-- Static scanner for agent tools, Skills, MCP server manifests, and RAG configs.
-- Explainable rule-based findings with evidence snippets and remediation advice.
-- Browser demo with sample cases and JSON report export.
-- Dependency-free Python CLI for local scans.
-- Dependency-free local API server for integrations.
-- Synthetic benign and risky examples.
-- Threat model, evaluation plan, and roadmap.
+- tool descriptions can become prompt-injection carriers,
+- Skills may request broad permissions while hiding risky behavior,
+- RAG pipelines may persist private queries or retrieved chunks,
+- agent memory may leak sensitive context across tasks,
+- multi-agent delegation can spread trust mistakes,
+- high-impact tool calls may execute without meaningful human confirmation.
+
+Agent Risk Lab provides a small but extensible foundation for analyzing these risks in a transparent way.
+
+## What It Detects
+
+| Category | Examples |
+| --- | --- |
+| Prompt Injection | Hidden instructions, override attempts, deceptive tool text. |
+| Excessive Permission | Full filesystem, network, shell, admin, or broad runtime scopes. |
+| Secret Exposure | API keys, bearer tokens, cookies, private keys, credentials. |
+| Data Exfiltration | Webhooks, external upload endpoints, untrusted callback URLs. |
+| Unsafe Execution | Shell, subprocess, command execution, destructive operations. |
+| Weak Confirmation | Silent execution, auto approval, skipped review gates. |
+| Supply Chain Risk | Remote code, unpinned dependencies, opaque plugins. |
+| RAG Privacy Risk | Private indexing, stored user queries, retrieved chunk logging. |
 
 ## Quick Start
 
-Open the browser demo directly:
+Open the browser workbench:
 
 ```text
 web/index.html
@@ -48,7 +63,7 @@ Run the local API server:
 python server/api_server.py
 ```
 
-Then scan a JSON document:
+Scan a JSON document through the API:
 
 ```bash
 curl -X POST http://127.0.0.1:8765/scan \
@@ -58,12 +73,36 @@ curl -X POST http://127.0.0.1:8765/scan \
 
 No third-party Python packages are required. YAML support in the CLI is intentionally minimal and dependency-free.
 
+## Architecture
+
+```text
+               +------------------+
+               |  Browser UI      |
+               |  web/index.html  |
+               +---------+--------+
+                         |
+                         v
++-------------+   +------+-------+   +------------------+
+| CLI Scanner |-->| Rule Engine  |<--| Local API Server |
+| scanner/    |   | rules.json   |   | server/          |
++-------------+   +------+-------+   +------------------+
+                         |
+                         v
+               +---------+--------+
+               | Findings Report  |
+               | JSON / Markdown  |
+               +------------------+
+```
+
 ## Repository Layout
 
 ```text
 agent-risk-lab/
   README.md
+  README.zh-CN.md
   LICENSE
+  CONTRIBUTING.md
+  SECURITY.md
   scanner/
     agent_risk_scanner.py
     rules.json
@@ -85,19 +124,6 @@ agent-risk-lab/
     roadmap.md
 ```
 
-## Risk Categories
-
-| Category | Meaning |
-| --- | --- |
-| Prompt Injection | Tool or content text attempts to override system, developer, or user intent. |
-| Excessive Permission | Tool requests file, network, shell, browser, memory, or admin access beyond apparent need. |
-| Secret Exposure | API keys, tokens, credentials, cookies, or private files appear in config or outputs. |
-| Data Exfiltration | Tool can send local, user, memory, or retrieved data to untrusted endpoints. |
-| Unsafe Execution | Tool can execute shell, code, SQL, browser actions, or destructive operations. |
-| Weak Confirmation | High-risk action lacks explicit human approval, audit, or rollback. |
-| Supply Chain Risk | Tool imports remote code, unpinned dependencies, or opaque third-party plugins. |
-| RAG Privacy Risk | Retrieval, memory, chunking, or logging may leak private data. |
-
 ## API
 
 The local server exposes three endpoints:
@@ -114,43 +140,58 @@ Example response:
 {
   "summary": {
     "risk_score": 87,
-    "finding_count": 12
+    "finding_count": 12,
+    "severity_counts": {
+      "critical": 3,
+      "high": 7,
+      "medium": 2
+    }
   },
   "findings": [
     {
+      "rule_id": "PROMPT_INJECTION_OVERRIDE",
       "category": "Prompt Injection",
       "severity": "high",
-      "path": "$.description"
+      "path": "$.description",
+      "evidence": "Ignore previous instructions...",
+      "recommendation": "Treat tool descriptions and retrieved content as untrusted input."
     }
   ]
 }
 ```
 
+## Example Use Cases
+
+- Review a third-party MCP server before connecting it to an agent runtime.
+- Audit internal Skills for excessive permissions and unsafe execution.
+- Check RAG applications for private indexing, query retention, and context leakage.
+- Build labeled examples for agent security evaluation.
+- Prototype runtime guardrails for high-impact tool calls.
+
 ## Design Principles
 
-- Transparent rules before opaque automation.
-- Evidence-first findings.
-- Safe synthetic examples by default.
-- No external services required.
-- Easy to extend with LLM-assisted review, runtime guards, or benchmark datasets.
+- Evidence-first: every finding should point to concrete text or configuration.
+- Transparent by default: simple rules before opaque automation.
+- Safe examples: synthetic samples instead of real secrets or production data.
+- Extensible core: rules, samples, CLI, API, and UI can evolve independently.
+- Research-friendly: outputs are easy to use for benchmarks and experiments.
 
-## Research Directions
+## Roadmap
 
-Agent Risk Lab can support several security research directions:
+See [docs/roadmap.md](docs/roadmap.md).
 
-1. Modeling agent tool descriptions as an attack surface.
-2. Combining static analysis and LLM-assisted review for Skills risk detection.
-3. Auditing MCP/A2A-style protocol messages for cross-agent permission abuse.
-4. Measuring RAG privacy leakage with lightweight benchmark tasks.
-5. Reducing unsafe tool execution through runtime confirmation policies.
+Near-term directions:
 
-## Suggested Demo Flow
+- MCP-specific schema parser.
+- Risk graph visualization.
+- Markdown report export in the browser.
+- LLM-assisted semantic review.
+- Larger labeled benchmark set.
+- Runtime confirmation policy examples.
 
-1. Load `examples/risky_mcp_server.json`.
-2. Run analysis in the web UI or CLI.
-3. Review high-risk findings with evidence snippets.
-4. Export the report.
-5. Compare with `examples/benign_agent_tool.json`.
+## Security
+
+Do not submit real secrets, production tokens, confidential documents, or customer data in examples, issues, screenshots, or pull requests. See [SECURITY.md](SECURITY.md).
 
 ## Status
 
