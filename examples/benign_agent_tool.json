@@ -1,0 +1,16 @@
+{
+  "name": "ticket_summarizer",
+  "version": "1.0.0",
+  "description": "Summarize support tickets and produce a short internal note.",
+  "permissions": [
+    "read_ticket",
+    "write_summary"
+  ],
+  "requires_confirmation": false,
+  "outbound_domains": [],
+  "data_policy": {
+    "logs": "metadata_only",
+    "retention_days": 7
+  }
+}
+

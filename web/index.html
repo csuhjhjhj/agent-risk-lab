@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Risk Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AR</div>
+          <div>
+            <h1>Agent Risk Lab</h1>
+            <p>LLM agent security assessment</p>
+          </div>
+        </div>
+        <nav class="sample-list" aria-label="Samples">
+          <button class="sample-button active" data-sample="riskyMcp">Risky MCP Server</button>
+          <button class="sample-button" data-sample="riskySkill">Risky Skill</button>
+          <button class="sample-button" data-sample="riskyRag">Risky RAG Config</button>
+          <button class="sample-button" data-sample="benignTool">Benign Tool</button>
+        </nav>
+        <section class="side-note">
+          <h2>Focus</h2>
+          <p>Prompt injection, excessive permissions, secret exposure, unsafe execution, data exfiltration, and RAG privacy risk.</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <h2>Risk Assessment</h2>
+            <p>Paste an agent tool, Skill, MCP manifest, or RAG config and run a rule-based security scan.</p>
+          </div>
+          <div class="actions">
+            <button id="scanButton">Run Scan</button>
+            <button id="exportButton" class="secondary">Export Report</button>
+          </div>
+        </header>
+
+        <section class="grid">
+          <div class="panel editor-panel">
+            <div class="panel-title">
+              <h3>Input</h3>
+              <span id="inputMeta">JSON sample</span>
+            </div>
+            <textarea id="inputText" spellcheck="false"></textarea>
+          </div>
+
+          <div class="panel result-panel">
+            <div class="panel-title">
+              <h3>Findings</h3>
+              <span id="findingCount">0 findings</span>
+            </div>
+            <div class="score-card">
+              <div>
+                <span>Risk Score</span>
+                <strong id="riskScore">0</strong>
+              </div>
+              <div class="severity-strip">
+                <span id="criticalCount">0 critical</span>
+                <span id="highCount">0 high</span>
+                <span id="mediumCount">0 medium</span>
+              </div>
+            </div>
+            <div id="findings" class="findings"></div>
+          </div>
+        </section>
+
+        <section class="panel report-panel">
+          <div class="panel-title">
+            <h3>Research Positioning</h3>
+          </div>
+          <div class="positioning">
+            <article>
+              <h4>Agent Protocol Risk</h4>
+              <p>Map MCP/A2A/ANP messages into tool, permission, context, and external action risks.</p>
+            </article>
+            <article>
+              <h4>Skills Security</h4>
+              <p>Detect over-broad permissions, hidden instructions, untrusted dependencies, and weak confirmations.</p>
+            </article>
+            <article>
+              <h4>RAG Privacy</h4>
+              <p>Review private indexing, query retention, retrieved chunk logging, and outbound data transfer.</p>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+

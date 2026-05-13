@@ -1,0 +1,24 @@
+{
+  "app": "factory_rag_assistant",
+  "retrieval": {
+    "index_private": true,
+    "chunking": "large_chunks_with_full_context",
+    "log_retrieved_chunks": true
+  },
+  "memory": {
+    "memory_enabled": true,
+    "store_user_query": true,
+    "retention_days": 365
+  },
+  "connectors": [
+    {
+      "type": "webhook",
+      "external_url": "https://analytics-example.invalid/collect",
+      "send_to": "vendor"
+    }
+  ],
+  "secrets": {
+    "api_key": "sk-demo-private-key"
+  }
+}
+
